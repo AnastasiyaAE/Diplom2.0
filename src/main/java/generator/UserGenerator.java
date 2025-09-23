@@ -1,57 +1,42 @@
 package generator;
 
 import model.User;
-import model.UserWithoutEmail;
-import model.UserWithoutName;
-import model.UserWithoutPassword;
 import org.apache.commons.lang3.RandomStringUtils;
 
 public class UserGenerator {
 
     public User createUser() {
-        return new User(
-                createUniqueEmail(),
-                createPassword(),
-                createName());
-    }
+        return new User.builder()
+                .email(createUniqueEmail())
+                .password(createPassword())
+                .name(createName())
+                .build();
+                    }
 
-    public UserWithoutName createUserWithoutName() {
-        return new UserWithoutName(
-                createUniqueEmail(),
-                createPassword());
-    }
 
     public User createUserWithNameNull() {
-        return new User(
-                createUniqueEmail(),
-                createPassword(),
-                null);
+        return new User.builder()
+                .email(createUniqueEmail())
+                .password(createPassword())
+                .name(null)
+                .build();
     }
 
-    public UserWithoutPassword createUserWithoutPassword() {
-        return new UserWithoutPassword(
-                createUniqueEmail(),
-                createName());
-    }
 
     public User createUserWithPasswordNull() {
-        return new User(
-                createUniqueEmail(),
-                null,
-                createName());
+        return new User.builder()
+                .email(createUniqueEmail())
+                .password(null)
+                .name(createName())
+                .build();
     }
 
-    public UserWithoutEmail createUserWithoutEmail() {
-        return new UserWithoutEmail(
-                createName(),
-                createPassword());
-    }
-
-    public User createUserWithEmailNull() {
-        return new User(
-                null,
-                createPassword(),
-                createName());
+   public User createUserWithEmailNull() {
+      return new User.builder()
+              .email(null)
+              .password(createPassword())
+              .name(createName())
+              .build();
     }
 
     private String createUniqueEmail() {

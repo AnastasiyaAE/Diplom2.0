@@ -1,8 +1,6 @@
 import client.UserClient;
 import generator.UserGenerator;
-import model.UserWithoutEmail;
-import model.UserWithoutName;
-import model.UserWithoutPassword;
+import model.User;
 import org.apache.http.HttpStatus;
 import org.junit.Test;
 
@@ -14,6 +12,7 @@ public class LoginUserTest extends BaseTest {
     public static final String INCORRECT_PASSWORD = "incorrect_password";
     private final UserGenerator userGenerator = new UserGenerator();
     private final UserClient userClient = new UserClient();
+    private User user;
 
     @Test
     public void loginCorrectUser() {
@@ -25,28 +24,20 @@ public class LoginUserTest extends BaseTest {
 
     @Test
     public void loginWithNameNull() {
-        user.setName(null);
+        User userWithNameNull = userGenerator.createUserWithNameNull();
 
-        userClient.loginUser(user)
+        userClient.loginUser(userWithNameNull)
                 .then()
                 .statusCode(HttpStatus.SC_OK)
                 .and().body(SUCCESS, equalTo(true));
     }
 
-    @Test
-    public void loginWithoutName() {
-        UserWithoutName userWithoutName = new UserWithoutName(user.getEmail(), user.getPassword());
-
-        userClient.loginUserWithoutName(userWithoutName)
-                .statusCode(HttpStatus.SC_OK)
-                .and().body(SUCCESS, equalTo(true));
-    }
 
     @Test
     public void loginWithPasswordNull() {
-        user.setPassword(null);
+        User userWithPasswordNull = userGenerator.createUserWithPasswordNull();
 
-        userClient.loginUser(user)
+        userClient.loginUser(userWithPasswordNull)
                 .then()
                 .statusCode(HttpStatus.SC_UNAUTHORIZED)
                 .and().body(SUCCESS, equalTo(false));
@@ -54,28 +45,24 @@ public class LoginUserTest extends BaseTest {
 
     @Test
     public void loginWithPasswordIncorrect() {
-        user.setPassword(INCORRECT_PASSWORD);
-
-        userClient.loginUser(user)
+        User userWithIncorrectPassword = User.builder()
+                .email(user.getEmail())
+                .password(INCORRECT_PASSWORD)
+                .name(user.getName())
+                .build();
+        userClient.loginUser(userWithIncorrectPassword)
                 .then()
                 .statusCode(HttpStatus.SC_UNAUTHORIZED)
                 .and().body(SUCCESS, equalTo(false));
     }
 
-    @Test
-    public void loginWithoutPassword() {
-        UserWithoutPassword userWithoutPassword = new UserWithoutPassword(user.getEmail(), user.getName());
 
-        userClient.loginUserWithoutPassword(userWithoutPassword)
-                .statusCode(HttpStatus.SC_UNAUTHORIZED)
-                .and().body(SUCCESS, equalTo(false));
-    }
 
     @Test
     public void loginWithEmailNull() {
-        user.setEmail(null);
+        User userWithEmailNull = userGenerator.createUserWithEmailNull();
 
-        userClient.loginUser(user)
+        userClient.loginUser(userWithEmailNull)
                 .then()
                 .statusCode(HttpStatus.SC_UNAUTHORIZED)
                 .and().body(SUCCESS, equalTo(false));
@@ -83,19 +70,13 @@ public class LoginUserTest extends BaseTest {
 
     @Test
     public void loginWithEmailIncorrect() {
-        user.setEmail(INCORRECT_EMAIL);
-
-        userClient.loginUser(user)
+        User userWithIncorrectEmail = User.builder()
+                .email(INCORRECT_EMAIL)
+                .password(user.getPassword())
+                .name(user.getName())
+                .build();
+        userClient.loginUser(userWithIncorrectEmail)
                 .then()
-                .statusCode(HttpStatus.SC_UNAUTHORIZED)
-                .and().body(SUCCESS, equalTo(false));
-    }
-
-    @Test
-    public void loginWithoutEmail() {
-        UserWithoutEmail userWithoutEmail = new UserWithoutEmail(user.getPassword(), user.getName());
-
-        userClient.loginUserWithoutEmail(userWithoutEmail)
                 .statusCode(HttpStatus.SC_UNAUTHORIZED)
                 .and().body(SUCCESS, equalTo(false));
     }

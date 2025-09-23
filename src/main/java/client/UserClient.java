@@ -9,6 +9,7 @@ import static io.restassured.RestAssured.given;
 public class UserClient {
     private static final String REGISTER_PATH = "/api/auth/register";
     private static final String USER_PATH = "/api/auth/user";
+    private static final String LOGIN_PATH = "/api/auth/login";
 
     public ValidatableResponse registerUser(Object user) {
         return given()
@@ -16,6 +17,16 @@ public class UserClient {
                 .body(user)
                 .when()
                 .post(REGISTER_PATH)
+                .then()
+                .log().all()
+                .assertThat();
+    }
+    public ValidatableResponse loginUser(Object user) {
+        return given()
+                .header("Content-type", "application/json")
+                .body(user)
+                .when()
+                .post(LOGIN_PATH)
                 .then()
                 .log().all()
                 .assertThat();
